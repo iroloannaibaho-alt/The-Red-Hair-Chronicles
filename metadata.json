@@ -1,0 +1,8 @@
+{
+  "name": "The Red Hair Chronicles",
+  "description": "A 3D action RPG where you play as Shanks wielding Conqueror\u0027s, Observation, and Armament Haki, Divine Departure, an upgradeable Skill Tree powered by Haki Knots, and a collectible Sword Armory.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
