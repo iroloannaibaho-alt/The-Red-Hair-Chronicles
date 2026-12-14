@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { ARMORS, getXpForNextLevel, SWORDS } from '../game/catalog';
 import { PlayerProgress } from '../game/types';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface GameMenuModalProps {
   isTitleScreen: boolean;
@@ -77,6 +78,7 @@ export function GameMenuModal({
         {/* Thick Tactile Menu Buttons */}
         <div className="p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 overflow-y-auto">
           <button
+            data-start="true"
             onClick={onPlay}
             className="w-full min-h-[48px] sm:min-h-[54px] flex items-center justify-center gap-2.5 px-5 py-2.5 sm:py-3 rounded-xl bg-gradient-to-b from-red-500 to-red-700 hover:from-red-400 hover:to-red-600 active:translate-y-0.5 border-2 border-red-300/70 shadow-[0_4px_0_#7f1d1d] text-white font-bold text-sm sm:text-base transition-all cursor-pointer whitespace-nowrap"
           >
@@ -128,6 +130,9 @@ export function GameMenuModal({
               )}
             </button>
           </div>
+
+          {/* PWA Install Button */}
+          <PWAInstallButton />
 
           {/* Controls Summary */}
           <div className="mt-1 p-3 sm:p-3.5 rounded-xl bg-[#0b0f18] border border-slate-800 text-[11px] sm:text-xs text-slate-300 space-y-1">

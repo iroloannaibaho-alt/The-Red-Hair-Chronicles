@@ -1,0 +1,14 @@
+{
+  "appId": "com.redhairchronicles.game",
+  "appName": "The Red Hair Chronicles",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#090c12",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

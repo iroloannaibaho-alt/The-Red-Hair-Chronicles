@@ -10,6 +10,8 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import { App as CapacitorApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AimableSkillButton } from './components/AimableSkillButton';
 import { GameMenuModal } from './components/GameMenuModal';
@@ -42,6 +44,12 @@ import {
   StatNodeId,
   SwordId,
 } from './game/types';
+import {
+  isAutostartEnabled,
+  ModalState,
+  resolveAndroidBackAction,
+  resolveBodyState,
+} from './utils/androidBridge';
 
 function renderSkillGlyph(category: HakiCategory, id: ActiveSkillId) {
   const tier = ACTIVE_SKILLS[id].tier;
@@ -115,8 +123,12 @@ export default function App() {
   });
 
   const [floatingTexts, setFloatingTexts] = useState<FloatingTextEvent[]>([]);
-  const [activeModal, setActiveModal] = useState<'none' | 'menu' | 'skills' | 'armory'>('menu');
-  const [hasEnteredBattle, setHasEnteredBattle] = useState(false);
+  const [activeModal, setActiveModal] = useState<ModalState>(() =>
+    isAutostartEnabled(window.location.search) ? 'none' : 'menu',
+  );
+  const [hasEnteredBattle, setHasEnteredBattle] = useState(() =>
+    isAutostartEnabled(window.location.search),
+  );
   const [contextLost, setContextLost] = useState(false);
 
   // Drag-to-cancel state for mobile & desktop pointer aiming
@@ -247,7 +259,41 @@ export default function App() {
       setIsAimingSkill(false);
       setIsCancelHovered(false);
     }
-  }, [activeModal]);
+    document.body.dataset.state = resolveBodyState({
+      activeModal,
+      hasEnteredBattle,
+      isGameOver: hud.isGameOver,
+    });
+  }, [activeModal, hasEnteredBattle, hud.isGameOver]);
+
+  const modalStateRef = useRef({ activeModal, hasEnteredBattle, isGameOver: hud.isGameOver });
+  modalStateRef.current = { activeModal, hasEnteredBattle, isGameOver: hud.isGameOver };
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+
+    const backSub = CapacitorApp.addListener('backButton', () => {
+      const action = resolveAndroidBackAction(modalStateRef.current);
+      if (action === 'close_modal' || action === 'resume') {
+        setActiveModal('none');
+      } else if (action === 'pause') {
+        setActiveModal('menu');
+      } else {
+        void CapacitorApp.minimizeApp();
+      }
+    });
+
+    const appStateSub = CapacitorApp.addListener('appStateChange', ({ isActive }) => {
+      if (!isActive && modalStateRef.current.activeModal === 'none' && !modalStateRef.current.isGameOver) {
+        setActiveModal('menu');
+      }
+    });
+
+    return () => {
+      void backSub.then((handle) => handle.remove());
+      void appStateSub.then((handle) => handle.remove());
+    };
+  }, []);
 
   const handleUpgradeActive = (id: ActiveSkillId) => {
     updateProgress((prev) => {
@@ -408,7 +454,7 @@ export default function App() {
   };
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-[#090c12] select-none">
+    <div className="relative w-screen h-[100dvh] overflow-hidden bg-[#090c12] select-none">
       {/* Dedicated WebGL Mount Container */}
       <div ref={canvasMountRef} className="absolute inset-0 w-full h-full" />
 
